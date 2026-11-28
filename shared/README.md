@@ -8,6 +8,7 @@
 | `parser.js`            | Разбор строки прокси в любом формате. Такая же копия лежит в `extension/parser.js`: если меняете один файл, поменяйте и второй |
 | `mobile.js`            | Создание конфигов Shadowrocket и sing-box, проверка соединения, сохранение введённого прокси |
 | `mobile.css`           | Оформление страниц телефонов (светлая и тёмная тема) |
+| `flow-patch.user.js`   | Патч Flow без прокси как userscript (Userscripts в Safari, Violentmonkey в Firefox). Та же замена, что в расширении (`extension/patch.js`) — при обновлении Flow правьте оба |
 | `gemini-patch.user.js` | Патч Gemini как userscript: Userscripts (Safari, iPhone) и Violentmonkey (Firefox, Android). Его же можно поставить в Tampermonkey/Violentmonkey на компьютере |
 
 ## Как изменить список доменов

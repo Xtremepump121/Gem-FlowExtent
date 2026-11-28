@@ -9,7 +9,7 @@
 [![Скачать расширение](https://img.shields.io/badge/💻_Расширение_Chrome-скачать-188038?style=for-the-badge)](https://github.com/Xtremepump121/Gem-FlowExtent/archive/refs/heads/main.zip)
 [![Telegram](https://img.shields.io/badge/Telegram-@neyraldrop-229ed9?style=for-the-badge&logo=telegram)](https://t.me/neyraldrop)
 
-![Версия](https://img.shields.io/badge/версия-2.4.1-5f6368)
+![Версия](https://img.shields.io/badge/версия-2.5.0-5f6368)
 ![Chrome](https://img.shields.io/badge/Chrome-108%2B-5f6368?logo=googlechrome&logoColor=white)
 ![iOS](https://img.shields.io/badge/iOS-Shadowrocket%20%7C%20sing--box-5f6368?logo=apple)
 ![Android](https://img.shields.io/badge/Android-sing--box-5f6368?logo=android&logoColor=white)
@@ -27,9 +27,10 @@
 | VPN-ключи (vless, vmess, trojan, ss, hysteria2) | ✅ через VPN-клиент | ✅ | ✅ |
 | Прокси и VPN вместе | ✅ | ✅ | ✅ |
 | Запасные прокси (автопереключение) | ✅ | — | — |
-| Проверка соединения: IP, страна, **какую страну видит Gemini** | ✅ | ✅ | ✅ |
+| Проверка соединения: IP, страна, **какую страну видит Gemini** | ✅ | ✅ IP, страна, провайдер | ✅ IP, страна, провайдер |
+| Показ реального соединения, когда ничего не включено | ✅ | ✅ | ✅ |
 | Проверка VPN: утечка IPv6, «Google считает сервер российским» | ✅ | — | — |
-| Патч Flow без прокси | ✅ | — | — |
+| Патч Flow без прокси | ✅ | ✅ Userscripts | ✅ Firefox |
 | Патч экрана «Gemini не поддерживается в вашей стране» | ✅ | ✅ Userscripts | ✅ Firefox |
 
 ## Быстрый старт
@@ -48,8 +49,11 @@
 
 ### 📱 iPhone и 🤖 Android
 
-Откройте на телефоне **[xtremepump121.github.io/Gem-FlowExtent](https://xtremepump121.github.io/Gem-FlowExtent/)** и следуйте шагам:
+Откройте на телефоне **[xtremepump121.github.io/Gem-FlowExtent](https://xtremepump121.github.io/Gem-FlowExtent/)** и следуйте шагам.
 
+**Flow без прокси:** первый раздел страницы — поставьте патч Flow (Userscripts на iPhone, Firefox + Violentmonkey на Android) и нажмите «Открыть Flow».
+
+**Gemini:**
 1. Вставьте **прокси** и/или **VPN-ключ**.
 2. Скачайте готовый конфиг и откройте его в **Shadowrocket** или **sing-box** (бесплатный).
 3. Нажмите **«Проверить соединение»**.
@@ -118,6 +122,7 @@ index.html   стартовая страница сайта (выбор устр
 
 | Версия | Что нового |
 |---|---|
+| **2.5** | Патч Flow без прокси на iPhone и Android (кнопка «Открыть Flow»); проверка на телефонах показывает реальное соединение, провайдера и куда идёт Gemini; запасной сервис IP |
 | **2.4** | Прокси и VPN вместе; запасные прокси; поиск VPN-клиента на компьютере; проверка VPN (IPv6, страна по Google); VPN-ключи на телефонах; меньше лишних «ошибок» в Chrome |
 | **2.3** | Проверка показывает страну, которую видит Gemini; исправлена проверка, уходившая мимо прокси; предупреждение о VPN-расширениях |
 | **2.2** | Исправлено «Что-то пошло не так» в чате Gemini; диагностика Gemini; страницы настройки для iPhone и Android |

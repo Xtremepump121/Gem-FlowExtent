@@ -29,7 +29,7 @@ const FLOW_DOMAINS = ["flow.google.com", "labs.google", "aisandbox-pa.googleapis
 
 // Сервис определения IP — используется только при проверке соединения.
 const TEST_IP_URL = "https://ipwho.is/";
-const TEST_DOMAINS = ["ipwho.is"];
+const TEST_DOMAINS = ["ipwho.is", "ipinfo.io"]; // ipinfo.io — запасной, если ipwho.is ограничил запросы
 
 const DEFAULTS = {
   enabled: false, // Gemini через прокси
@@ -225,6 +225,27 @@ async function fetchJson(url, ms) {
   return { status: res.status, ms: took, json: res.status === 407 ? null : await res.json() };
 }
 
+const regionName = (cc) => {
+  try { return new Intl.DisplayNames(["ru"], { type: "region" }).of(cc); } catch { return cc; }
+};
+
+// Данные об IP (свой — если ip не указан): ipwho.is, при ошибке или лимите — ipinfo.io.
+// Возвращает { status: 407 } если прокси требует пароль.
+async function ipLookup(ip, ms) {
+  try {
+    const r = await fetchJson(`https://ipwho.is/${ip || ""}`, ms);
+    if (r.status === 407) return { status: 407 };
+    if (!r.json || r.json.success === false) throw new Error((r.json && r.json.message) || "ipwho.is error");
+    return { ip: r.json.ip || ip, country: r.json.country, countryCode: r.json.country_code, city: r.json.city, ms: r.ms };
+  } catch (e) {
+    if (e && e.name === "AbortError") throw e;
+    const r = await fetchJson(`https://ipinfo.io/${ip ? ip + "/" : ""}json`, ms);
+    if (r.status === 407) return { status: 407 };
+    if (!r.json || !r.json.ip) throw e;
+    return { ip: r.json.ip, country: r.json.country ? regionName(r.json.country) : "", countryCode: r.json.country, city: r.json.city, ms: r.ms };
+  }
+}
+
 async function getDirectIp() {
   try {
     return (await fetchJson(DIRECT_IP_URL, 6000)).json.ip || null;
@@ -255,9 +276,9 @@ async function checkOneProxy(proxy, direct, withGemini) {
   for (let attempt = 0; attempt < 6; attempt++) {
     if (attempt) await sleep(700);
     try {
-      const r = await fetchJson(TEST_IP_URL, withGemini ? 12000 : 4000);
+      const r = await ipLookup(null, withGemini ? 12000 : 4000);
       if (r.status === 407) return { ok: false, error: "Неверный логин или пароль прокси (407)" };
-      info = { ip: r.json.ip, country: r.json.country, countryCode: r.json.country_code, city: r.json.city, ms: r.ms };
+      info = r;
     } catch (e) {
       return { ok: false, error: explainError(e) };
     }
@@ -345,8 +366,7 @@ async function vpnCheck() {
   const out = { mode: "vpn" };
   const lookup = async (ip) => {
     try {
-      const j = (await fetchJson(`https://ipwho.is/${ip}`, 6000)).json;
-      return { country: j.country, countryCode: j.country_code, city: j.city };
+      return await ipLookup(ip, 6000);
     } catch {
       return {};
     }

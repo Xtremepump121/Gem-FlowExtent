@@ -13,7 +13,7 @@ const PROXY_DOMAINS = [
 ];
 // Сервис IP тоже пускаем через прокси — по нему работает «Проверить соединение».
 const TEST_IP_URL = "https://ipwho.is/";
-const TEST_DOMAINS = ["ipwho.is"];
+const TEST_DOMAINS = ["ipwho.is", "ipinfo.io"]; // ipinfo.io — запасной, если ipwho.is ограничил запросы
 const ALL_DOMAINS = [...PROXY_DOMAINS, ...TEST_DOMAINS];
 
 // Страны, где Gemini недоступен: если проверка показывает такую — трафик идёт не через прокси
@@ -349,6 +349,50 @@ async function timedFetch(url, opts = {}, ms = 12000) {
   }
 }
 
+// IP через маршрут Gemini (ipwho.is есть в правилах конфига) и через маршрут остального трафика
+// (api.ipify.org в правилах нет). Если они совпадают и страна заблокирована — ничего не включено,
+// и мы показываем реальное соединение.
+const OTHER_IP_URL = "https://api.ipify.org/?format=json";
+const IPV6_URL = "https://api6.ipify.org/?format=json";
+
+const regionName = (cc) => {
+  try { return new Intl.DisplayNames(["ru"], { type: "region" }).of(cc); } catch { return cc; }
+};
+
+// Данные об IP (свой — если ip не указан): сначала ipwho.is, при ошибке/лимите — ipinfo.io.
+async function ipLookup(ip, ms = 12000) {
+  const t0 = performance.now();
+  try {
+    const { res } = await timedFetch(`https://ipwho.is/${ip || ""}?_=${Date.now()}`, {}, ms);
+    const j = await res.json();
+    if (j.success === false) throw new Error(j.message || "ipwho.is error");
+    return { ip: j.ip || ip, country: j.country, cc: j.country_code, city: j.city,
+      isp: (j.connection && (j.connection.isp || j.connection.org)) || "", ms: Math.round(performance.now() - t0) };
+  } catch (e) {
+    if (e && e.name === "AbortError") throw e; // таймаут — прокси не отвечает, второй сервис не поможет
+    const { res } = await timedFetch(`https://ipinfo.io/${ip ? ip + "/" : ""}json?_=${Date.now()}`, {}, ms);
+    const j = await res.json();
+    if (!j.ip) throw new Error("ipinfo.io error");
+    return { ip: j.ip, country: j.country ? regionName(j.country) : "", cc: j.country, city: j.city,
+      isp: (j.org || "").replace(/^AS\d+\s*/, ""), ms: Math.round(performance.now() - t0) };
+  }
+}
+
+async function ipDetails(ip) {
+  try {
+    return await ipLookup(ip, 8000);
+  } catch {
+    return { ip };
+  }
+}
+
+function connLine(label, x, extra = "") {
+  if (!x) return "";
+  const place = [x.country, x.city].filter(Boolean).map(esc).join(", ");
+  return `<br><b>${label}:</b> ${esc(x.ip)}${extra}` +
+    (place ? `<br><span class="muted">&nbsp;&nbsp;${flag(x.cc)} ${place}${x.isp ? " · " + esc(x.isp) : ""}</span>` : "");
+}
+
 async function runTest() {
   const out = $("testResult");
   const btn = $("test");
@@ -357,46 +401,62 @@ async function runTest() {
   btn.disabled = true;
   btn.textContent = "Проверяю…";
   out.className = "result muted";
-  out.textContent = "Проверяю, через что идёт трафик…";
+  out.textContent = "Проверяю ваше соединение…";
   try {
-    let ip;
+    // 1. Маршрут Gemini
+    let gem;
     try {
-      const { res, ms } = await timedFetch(TEST_IP_URL + "?_=" + Date.now());
-      const j = await res.json();
-      if (j.success === false) throw new Error(j.message || "сервис IP вернул ошибку");
-      ip = { ip: j.ip, country: j.country, cc: j.country_code, city: j.city, ms };
+      gem = await ipLookup();
     } catch (e) {
       out.className = "result bad";
       out.textContent = e && e.name === "AbortError"
-        ? `✗ Таймаут 12 секунд: прокси не отвечает. Проверьте адрес, порт, логин и пароль, затем заново импортируйте конфиг в ${app}.`
-        : `✗ Нет соединения: прокси не отвечает или неверный логин/пароль. Проверьте данные и заново импортируйте конфиг в ${app}.`;
+        ? `✗ Таймаут 12 секунд: прокси или VPN не отвечает. Проверьте данные и заново импортируйте конфиг в ${app}.`
+        : `✗ Нет соединения: прокси или VPN не отвечает, либо неверный логин/пароль. Проверьте данные и заново импортируйте конфиг в ${app}.`;
       return;
     }
 
-    let gemini;
-    try {
+    // 2. Маршрут остального трафика и IPv6 (параллельно), 3. доступность Gemini
+    const [other, v6, geminiOk] = await Promise.all([
+      timedFetch(OTHER_IP_URL + "&_=" + Date.now(), {}, 8000).then((r) => r.res.json()).then((j) => j.ip).catch(() => null),
+      timedFetch(IPV6_URL + "&_=" + Date.now(), {}, 4000).then((r) => r.res.json()).then((j) => j.ip).catch(() => null),
       // no-cors: содержимое не прочитать, но видно, что сайт открывается.
-      const { ms } = await timedFetch("https://gemini.google.com/app?_=" + Date.now(), { mode: "no-cors" });
-      gemini = `<br>Gemini: доступен (${ms} мс)`;
-    } catch {
-      gemini = `<br><span class="bad">Gemini: не открывается</span>`;
-    }
+      timedFetch("https://gemini.google.com/app?_=" + Date.now(), { mode: "no-cors" }).then((r) => r.ms).catch(() => null)
+    ]);
+    const otherInfo = other && other !== gem.ip ? await ipDetails(other) : null;
+    const v6Info = v6 ? await ipDetails(v6) : null;
 
-    const where = `IP: <b>${esc(ip.ip)}</b> · ${ip.ms} мс<br>Страна: ${flag(ip.cc)} ${esc(ip.country)}${ip.city ? ", " + esc(ip.city) : ""}`;
-    let verdict, cls;
-    if (BLOCKED_COUNTRIES[ip.cc]) {
+    const gemBlocked = !!BLOCKED_COUNTRIES[gem.cc];
+    const sameRoute = !other || other === gem.ip;
+    let verdict, cls, details;
+    if (sameRoute && gemBlocked) {
       cls = "bad";
-      verdict = `✗ Трафик идёт не через прокси. Включите ${esc(app)} и выберите конфиг gemini-flow.`;
-    } else if (ready(c) && c.host === ip.ip) {
+      verdict = `Ничего не включено — это ваше реальное соединение. Gemini в этой стране не работает: включите ${esc(app)} и выберите конфиг gemini-flow.`;
+      details = connLine("Ваш IP", gem);
+    } else if (sameRoute) {
       cls = "ok";
-      verdict = "✓ Прокси работает";
+      verdict = "✓ Gemini и остальной трафик идут через одно подключение, страна подходит для Gemini." +
+        `<br><span class="muted">Если это ваш обычный интернет без VPN — значит, ${esc(app)} не включён. ` +
+        "Google иногда определяет страну иначе, чем сервис IP: если Gemini всё равно пишет «не поддерживается», нужен другой сервер.</span>";
+      details = connLine("Подключение", gem, ` · ${gem.ms} мс`);
     } else {
-      cls = "ok";
-      verdict = "✓ Трафик идёт через другую страну — прокси работает" +
-        `<br><span class="muted">Если это ваш обычный IP без прокси — значит ${esc(app)} не включён.</span>`;
+      cls = gemBlocked ? "bad" : "ok";
+      verdict = gemBlocked
+        ? "✗ Gemini идёт через подключение в стране, где он не работает. Нужен прокси или VPN другой страны."
+        : "✓ Работает: Gemini идёт через прокси/VPN, остальной трафик — отдельно." +
+          "<br><span class=\"muted\">Если Gemini всё равно пишет «не поддерживается» — Google считает этот прокси другой страной, нужен другой.</span>";
+      details = connLine("Gemini идёт через", gem, ` · ${gem.ms} мс`) +
+        connLine(c.rest === "vpn" && c.vpnKey ? "Остальной трафик (VPN)" : "Остальной трафик (ваше реальное соединение)", otherInfo);
     }
+    if (v6Info) {
+      // Утечка важна, только когда весь трафик идёт через один VPN: тогда Chrome/Safari может
+      // ходить к Google по IPv6 мимо туннеля. В режиме «Gemini через прокси» IPv6 Gemini не касается.
+      const leak = sameRoute && !gemBlocked && BLOCKED_COUNTRIES[v6Info.cc];
+      details += connLine("IPv6", v6Info) + (leak
+        ? `<br><span class="bad">&nbsp;&nbsp;IPv6 идёт напрямую — если Gemini не работает, выключите IPv6 или включите в приложении «блокировать IPv6»</span>` : "");
+    }
+    details += geminiOk != null ? `<br>Gemini: открывается (${geminiOk} мс)` : `<br><span class="bad">Gemini: не открывается</span>`;
     out.className = "result " + cls;
-    out.innerHTML = `${verdict}<br><span style="color:var(--fg)">${where}${gemini}</span>`;
+    out.innerHTML = `${verdict}<span style="color:var(--fg)">${details}</span>`;
   } finally {
     btn.disabled = false;
     btn.textContent = "Проверить соединение";

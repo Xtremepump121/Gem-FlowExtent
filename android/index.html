@@ -13,6 +13,19 @@
   <h1>Gemini &amp; Flow на Android</h1>
   <p class="sub">Gemini и Flow — через ваш прокси или VPN-ключ, остальной трафик — напрямую или через VPN, как выберете.</p>
 
+  <section class="card" id="flow">
+    <div class="step"><span class="num">▶</span>Flow без прокси</div>
+    <p>Патч снимает региональную проверку Flow прямо в браузере — прокси и VPN для Flow не нужны. Работает в <b>Firefox</b> (мобильный Chrome не поддерживает расширения).</p>
+    <ol class="muted">
+      <li>Один раз: установите <b>Firefox</b> из Google Play, в нём меню ⋮ → Расширения → <b>Violentmonkey</b> → Добавить.</li>
+      <li>Откройте эту страницу в Firefox и нажмите «Установить патч Flow» → «Установить».</li>
+      <li>Нажмите «Открыть Flow» (в Firefox).</li>
+    </ol>
+    <a class="btn secondary" href="../shared/flow-patch.user.js">Установить патч Flow</a>
+    <a class="btn" href="https://flow.google.com/" target="_blank" rel="noopener">Открыть Flow</a>
+    <p class="muted">Если Flow всё равно пишет «недоступно в вашей стране» — значит, Google обновил Flow и патч устарел; включите прокси или VPN из шагов ниже.</p>
+  </section>
+
   <section class="card">
     <div class="step"><span class="num">1</span>Прокси и/или VPN-ключ</div>
     <p class="muted">Можно указать что-то одно или оба сразу: тогда Gemini пойдёт через прокси, а остальное — через VPN.</p>
@@ -66,14 +79,14 @@
 
   <section class="card">
     <div class="step"><span class="num">3</span>Проверьте соединение</div>
-    <p class="muted">Включите sing-box и нажмите кнопку — покажем IP и страну, через которые идёт Gemini.</p>
+    <p class="muted">Покажем ваше реальное соединение (IP, страна, провайдер) и через что идёт Gemini. Работает и когда ничего не включено.</p>
     <button class="btn secondary" id="test" data-app="sing-box">Проверить соединение</button>
     <div class="result" id="testResult"></div>
   </section>
 
   <section class="card">
     <div class="step"><span class="num">4</span>Патч Gemini <span class="muted">(необязательно)</span></div>
-    <p>Убирает экран «не поддерживается в вашей стране», если он всё равно появляется. Работает в Firefox.</p>
+    <p>Убирает экран «не поддерживается в вашей стране». Работает в Firefox. Без прокси или VPN чат всё равно не ответит — Google проверяет IP при каждом сообщении, поэтому для Gemini нужен шаг 1–2.</p>
     <ol class="muted">
       <li>Установите Firefox, в нём: меню → Расширения → <b>Violentmonkey</b> → Добавить.</li>
       <li>Откройте эту страницу в Firefox и нажмите кнопку ниже → «Установить».</li>
