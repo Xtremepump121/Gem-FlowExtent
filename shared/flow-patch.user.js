@@ -1,7 +1,11 @@
 // ==UserScript==
-// @name         Flow Patch (без прокси)
-// @description  Снимает региональную проверку Google Flow прямо в странице. Для Userscripts (Safari, iPhone) и Violentmonkey (Firefox, Android).
-// @version      2.5.0
+// @name         Gemini & Flow Access — патч Flow (без прокси)
+// @namespace    https://github.com/Xtremepump121/Gem-FlowExtent
+// @description  Снимает региональную проверку Google Flow прямо в странице. Для iPhone (Userscripts в Safari) и Android (Violentmonkey в Firefox).
+// @version      2.5.1
+// @homepageURL  https://github.com/Xtremepump121/Gem-FlowExtent
+// @updateURL    https://xtremepump121.github.io/Gem-FlowExtent/shared/flow-patch.user.js
+// @downloadURL  https://xtremepump121.github.io/Gem-FlowExtent/shared/flow-patch.user.js
 // @match        https://flow.google.com/*
 // @run-at       document-start
 // @inject-into  page

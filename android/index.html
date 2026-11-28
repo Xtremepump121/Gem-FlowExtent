@@ -24,6 +24,16 @@
     <a class="btn secondary" href="../shared/flow-patch.user.js">Установить патч Flow</a>
     <a class="btn" href="https://flow.google.com/" target="_blank" rel="noopener">Открыть Flow</a>
     <p class="muted">Если Flow всё равно пишет «недоступно в вашей стране» — значит, Google обновил Flow и патч устарел; включите прокси или VPN из шагов ниже.</p>
+    <details>
+      <summary>Как выключить патч, не удаляя</summary>
+      <p class="muted">Firefox → меню ⋮ → Расширения → <b>Violentmonkey</b> → откроется список скриптов → снимите переключатель у «патч Flow». Включается так же.
+      <b>Не нажимайте значок корзины</b> — он удаляет скрипт. Если удалили, просто нажмите «Установить патч Flow» ещё раз.</p>
+      <p class="muted">Важно: не выключайте сам Violentmonkey в списке расширений Firefox — тогда перестанут работать все патчи.</p>
+    </details>
+    <details>
+      <summary>У меня Chrome</summary>
+      <p class="muted">Мобильный Chrome не поддерживает расширения, поэтому патч в нём не работает. В Chrome Flow и Gemini открываются через прокси или VPN-ключ — шаги 1–2 ниже: sing-box работает для всего телефона, в любом браузере.</p>
+    </details>
   </section>
 
   <section class="card">
@@ -74,6 +84,7 @@
       <li>В sing-box: Profiles → «+» → Type: <b>Local</b> → «Import» → выберите файл → Create.</li>
       <li>Dashboard → выберите профиль <b>gemini-flow</b> → Start, разрешите VPN-подключение.</li>
     </ol>
+    <p class="muted">Готово — эту страницу можно закрыть. Прокси работает во всех браузерах и приложениях, пока в sing-box нажат Start (вверху экрана значок ключа 🔑).</p>
     <details><summary>Показать конфиг</summary><pre data-preview="singbox"></pre></details>
   </section>
 

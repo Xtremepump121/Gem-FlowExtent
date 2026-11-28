@@ -1,7 +1,11 @@
 // ==UserScript==
-// @name         Gemini Patch (iOS)
-// @description  Убирает экран «Gemini не поддерживается в вашей стране». Для приложения Userscripts в Safari.
-// @version      2.1.0
+// @name         Gemini & Flow Access — патч Gemini
+// @namespace    https://github.com/Xtremepump121/Gem-FlowExtent
+// @description  Убирает экран «Gemini не поддерживается в вашей стране». Для iPhone (Userscripts в Safari), Android (Violentmonkey в Firefox) и компьютера (Tampermonkey/Violentmonkey).
+// @version      2.5.1
+// @homepageURL  https://github.com/Xtremepump121/Gem-FlowExtent
+// @updateURL    https://xtremepump121.github.io/Gem-FlowExtent/shared/gemini-patch.user.js
+// @downloadURL  https://xtremepump121.github.io/Gem-FlowExtent/shared/gemini-patch.user.js
 // @match        https://gemini.google.com/*
 // @run-at       document-start
 // @inject-into  page
