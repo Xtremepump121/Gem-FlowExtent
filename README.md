@@ -51,7 +51,7 @@
 
 Откройте на телефоне **[xtremepump121.github.io/Gem-FlowExtent](https://xtremepump121.github.io/Gem-FlowExtent/)** и следуйте шагам.
 
-**Flow без прокси:** первый раздел страницы — поставьте патч Flow (Userscripts на iPhone, Firefox + Violentmonkey на Android) и нажмите «Открыть Flow».
+**Flow без прокси:** первый раздел страницы — поставьте патч Flow (Userscripts на iPhone, Firefox + Violentmonkey на Android) и нажмите «Открыть Flow». Подробно для iPhone: [ios/FLOW.md](ios/FLOW.md).
 
 **Gemini:**
 1. Вставьте **прокси** и/или **VPN-ключ**.
