@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a73e8">
+  <title>Gemini &amp; Flow Access</title>
+  <link rel="stylesheet" href="shared/mobile.css">
+</head>
+<body>
+<main>
+  <h1>Gemini &amp; Flow Access</h1>
+  <p class="sub">Выберите устройство.</p>
+  <section class="card">
+    <a class="btn" id="ios" href="ios/">📱 iPhone / iPad</a>
+    <a class="btn" id="android" href="android/">🤖 Android</a>
+    <a class="btn secondary" href="https://t.me/neyraldrop">💻 Компьютер (Chrome) — расширение в Telegram</a>
+  </section>
+  <p class="muted" id="detected"></p>
+  <a class="tg" href="https://t.me/neyraldrop">✈ Telegram: @neyraldrop</a>
+</main>
+<script>
+  // Подсвечиваем устройство пользователя первым.
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const mine = ios ? "ios" : /Android/.test(ua) ? "android" : null;
+  if (mine) {
+    const other = document.getElementById(mine === "ios" ? "android" : "ios");
+    other.classList.add("secondary");
+    document.getElementById("detected").textContent = "Ваше устройство определено автоматически.";
+  }
+</script>
+</body>
+</html>

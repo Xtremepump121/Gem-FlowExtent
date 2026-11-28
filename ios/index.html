@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a73e8">
+  <title>Gemini &amp; Flow на iPhone</title>
+  <link rel="stylesheet" href="../shared/mobile.css">
+</head>
+<body>
+<main>
+  <a class="back" href="../">‹ Все устройства</a>
+  <h1>Gemini &amp; Flow на iPhone</h1>
+  <p class="sub">Gemini и Flow — через ваш прокси или VPN-ключ, остальной трафик — напрямую или через VPN, как выберете.</p>
+
+  <section class="card">
+    <div class="step"><span class="num">1</span>Прокси и/или VPN-ключ</div>
+    <p class="muted">Можно указать что-то одно или оба сразу: тогда Gemini пойдёт через прокси, а остальное — через VPN.</p>
+    <label for="quick">Прокси для Gemini</label>
+    <input id="quick" placeholder="45.192.51.74:64750:login:pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+    <div class="hint" id="quickStatus"></div>
+    <p class="muted">Любой формат: <code>ip:port:login:pass</code>, <code>login:pass@ip:port</code>, <code>socks5://…</code></p>
+    <details>
+      <summary>Ввести вручную</summary>
+      <label for="scheme">Тип прокси</label>
+      <select id="scheme">
+        <option value="PROXY">HTTP</option>
+        <option value="HTTPS">HTTPS</option>
+        <option value="SOCKS5">SOCKS5</option>
+      </select>
+      <div class="row">
+        <div><label for="host">Хост</label><input id="host" placeholder="1.2.3.4" autocapitalize="off" autocorrect="off"></div>
+        <div class="port"><label for="port">Порт</label><input id="port" placeholder="8080" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label for="username">Логин</label><input id="username" autocapitalize="off" autocorrect="off" autocomplete="off"></div>
+        <div><label for="password">Пароль</label><input id="password" autocapitalize="off" autocorrect="off" autocomplete="off"></div>
+      </div>
+    </details>
+
+    <label for="vpnKey">VPN-ключ</label>
+    <input id="vpnKey" placeholder="vless://…  vmess://…  trojan://…  ss://…  hysteria2://…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+    <div class="hint" id="keyStatus"></div>
+    <div id="restRow" hidden>
+      <label for="rest">Остальной трафик (не Gemini)</label>
+      <select id="rest">
+        <option value="vpn">Через VPN-ключ</option>
+        <option value="direct">Напрямую</option>
+      </select>
+    </div>
+    <label class="check" id="viaVpnRow" hidden><input type="checkbox" id="viaVpn"><span>Подключаться к прокси через VPN<br><span class="muted">если прокси не открывается без VPN</span></span></label>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">2</span>Установите конфиг</div>
+    <div class="tabs" role="tablist">
+      <button data-tab="shadowrocket" role="tab">Shadowrocket</button>
+      <button data-tab="singbox" role="tab">sing-box</button>
+    </div>
+
+    <div data-panel="shadowrocket">
+      <p class="muted">Платное приложение из App Store. Понимает любые VPN-ключи.</p>
+      <p class="muted">Есть VPN-ключ? Скопируйте его и откройте Shadowrocket — он сам предложит добавить сервер. Выберите этот сервер на главном экране.</p>
+      <button class="btn" data-download="shadowrocket" disabled>Скачать конфиг для Shadowrocket</button>
+      <div class="hint" data-status="shadowrocket"></div>
+      <ol class="muted">
+        <li>Нажмите кнопку выше → «Shadowrocket» в меню «Поделиться» (или откройте <b>gemini-flow.conf</b> из «Файлов»).</li>
+        <li>В Shadowrocket: вкладка «Конфиг» → <b>gemini-flow.conf</b> → «Использовать конфиг».</li>
+        <li>На главной включите переключатель, маршрутизация — <b>«Конфиг»</b>.</li>
+      </ol>
+      <details><summary>Показать конфиг</summary><pre data-preview="shadowrocket"></pre></details>
+    </div>
+
+    <div data-panel="singbox" hidden>
+      <p class="muted">Бесплатное приложение <b>sing-box VT</b> из App Store.</p>
+      <button class="btn" data-download="singbox" disabled>Скачать конфиг для sing-box</button>
+      <div class="hint" data-status="singbox"></div>
+      <ol class="muted">
+        <li>Нажмите кнопку выше и сохраните <b>gemini-flow.json</b> в «Файлы».</li>
+        <li>В sing-box: Profiles → «New Profile» → Type: <b>Local</b> → «Import» → выберите файл → Create.</li>
+        <li>Dashboard → выберите профиль <b>gemini-flow</b> → Enable.</li>
+      </ol>
+      <details><summary>Показать конфиг</summary><pre data-preview="singbox"></pre></details>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">3</span>Проверьте соединение</div>
+    <p class="muted">Включите приложение-прокси и нажмите кнопку — покажем IP и страну, через которые идёт Gemini.</p>
+    <button class="btn secondary" id="test">Проверить соединение</button>
+    <div class="result" id="testResult"></div>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">4</span>Патч Gemini <span class="muted">(необязательно)</span></div>
+    <p>Убирает экран «не поддерживается в вашей стране» в Safari, если он всё равно появляется.</p>
+    <ol class="muted">
+      <li>Установите бесплатное приложение <b>Userscripts</b> из App Store. Настройки → Safari → Расширения → Userscripts → включить и разрешить для gemini.google.com.</li>
+      <li>Нажмите кнопку ниже, затем в Safari значок <b>аА</b> → Userscripts → «Установить».</li>
+    </ol>
+    <a class="btn secondary" href="../shared/gemini-patch.user.js">Установить патч Gemini</a>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">?</span>Без приложений (только Wi-Fi)</div>
+    <p class="muted">Только для HTTP-прокси, и через него пойдёт <b>весь</b> трафик этой сети. Настройки → Wi-Fi → (i) у сети → Прокси → «Вручную»:</p>
+    <div class="kv" id="wifi" data-auth="yes"></div>
+  </section>
+
+  <a class="tg" href="https://t.me/neyraldrop">✈ Telegram: @neyraldrop</a>
+</main>
+<script src="../shared/parser.js"></script>
+<script src="../shared/mobile.js"></script>
+</body>
+</html>

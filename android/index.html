@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a73e8">
+  <title>Gemini &amp; Flow на Android</title>
+  <link rel="stylesheet" href="../shared/mobile.css">
+</head>
+<body>
+<main>
+  <a class="back" href="../">‹ Все устройства</a>
+  <h1>Gemini &amp; Flow на Android</h1>
+  <p class="sub">Gemini и Flow — через ваш прокси или VPN-ключ, остальной трафик — напрямую или через VPN, как выберете.</p>
+
+  <section class="card">
+    <div class="step"><span class="num">1</span>Прокси и/или VPN-ключ</div>
+    <p class="muted">Можно указать что-то одно или оба сразу: тогда Gemini пойдёт через прокси, а остальное — через VPN.</p>
+    <label for="quick">Прокси для Gemini</label>
+    <input id="quick" placeholder="45.192.51.74:64750:login:pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+    <div class="hint" id="quickStatus"></div>
+    <p class="muted">Любой формат: <code>ip:port:login:pass</code>, <code>login:pass@ip:port</code>, <code>socks5://…</code></p>
+    <details>
+      <summary>Ввести вручную</summary>
+      <label for="scheme">Тип прокси</label>
+      <select id="scheme">
+        <option value="PROXY">HTTP</option>
+        <option value="HTTPS">HTTPS</option>
+        <option value="SOCKS5">SOCKS5</option>
+      </select>
+      <div class="row">
+        <div><label for="host">Хост</label><input id="host" placeholder="1.2.3.4" autocapitalize="off" autocorrect="off"></div>
+        <div class="port"><label for="port">Порт</label><input id="port" placeholder="8080" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label for="username">Логин</label><input id="username" autocapitalize="off" autocorrect="off" autocomplete="off"></div>
+        <div><label for="password">Пароль</label><input id="password" autocapitalize="off" autocorrect="off" autocomplete="off"></div>
+      </div>
+    </details>
+
+    <label for="vpnKey">VPN-ключ</label>
+    <input id="vpnKey" placeholder="vless://…  vmess://…  trojan://…  ss://…  hysteria2://…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+    <div class="hint" id="keyStatus"></div>
+    <div id="restRow" hidden>
+      <label for="rest">Остальной трафик (не Gemini)</label>
+      <select id="rest">
+        <option value="vpn">Через VPN-ключ</option>
+        <option value="direct">Напрямую</option>
+      </select>
+    </div>
+    <label class="check" id="viaVpnRow" hidden><input type="checkbox" id="viaVpn"><span>Подключаться к прокси через VPN<br><span class="muted">если прокси не открывается без VPN</span></span></label>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">2</span>Установите конфиг</div>
+    <p class="muted">Бесплатное приложение <b>sing-box</b> из Google Play (или APK с GitHub: SagerNet/sing-box → Releases).</p>
+    <button class="btn" data-download="singbox" disabled>Скачать конфиг для sing-box</button>
+    <div class="hint" data-status="singbox"></div>
+    <ol class="muted">
+      <li>Нажмите кнопку выше — файл <b>gemini-flow.json</b> сохранится в «Загрузки».</li>
+      <li>В sing-box: Profiles → «+» → Type: <b>Local</b> → «Import» → выберите файл → Create.</li>
+      <li>Dashboard → выберите профиль <b>gemini-flow</b> → Start, разрешите VPN-подключение.</li>
+    </ol>
+    <details><summary>Показать конфиг</summary><pre data-preview="singbox"></pre></details>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">3</span>Проверьте соединение</div>
+    <p class="muted">Включите sing-box и нажмите кнопку — покажем IP и страну, через которые идёт Gemini.</p>
+    <button class="btn secondary" id="test" data-app="sing-box">Проверить соединение</button>
+    <div class="result" id="testResult"></div>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">4</span>Патч Gemini <span class="muted">(необязательно)</span></div>
+    <p>Убирает экран «не поддерживается в вашей стране», если он всё равно появляется. Работает в Firefox.</p>
+    <ol class="muted">
+      <li>Установите Firefox, в нём: меню → Расширения → <b>Violentmonkey</b> → Добавить.</li>
+      <li>Откройте эту страницу в Firefox и нажмите кнопку ниже → «Установить».</li>
+    </ol>
+    <a class="btn secondary" href="../shared/gemini-patch.user.js">Установить патч Gemini</a>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">?</span>Без приложений (только Wi-Fi)</div>
+    <p class="muted">Только HTTP-прокси <b>без логина и пароля</b>, работает в браузере. Настройки → Wi-Fi → сеть → Изменить → Прокси → «Вручную»:</p>
+    <div class="kv" id="wifi" data-auth="no"></div>
+  </section>
+
+  <a class="tg" href="https://t.me/neyraldrop">✈ Telegram: @neyraldrop</a>
+</main>
+<script src="../shared/parser.js"></script>
+<script src="../shared/mobile.js"></script>
+</body>
+</html>

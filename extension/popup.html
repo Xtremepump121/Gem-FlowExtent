@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font: 13px system-ui, sans-serif; width: 320px; margin: 12px; color: #202124; }
+    h1 { font-size: 15px; margin: 0 0 8px; }
+    h2 { font-size: 13px; margin: 14px 0 4px; padding-top: 10px; border-top: 1px solid #dadce0; }
+    label { display: block; margin: 8px 0 3px; color: #5f6368; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #dadce0; border-radius: 6px; font: inherit; }
+    textarea { height: 80px; font-family: ui-monospace, monospace; font-size: 11px; }
+    .row { display: flex; gap: 8px; } .row > div { flex: 1; } .row > div.port { flex: 0 0 80px; }
+    button { margin-top: 8px; width: 100%; padding: 8px; border: 0; border-radius: 6px; background: #1a73e8; color: #fff; font-weight: 600; cursor: pointer; font: inherit; font-weight: 600; }
+    button.secondary { background: #fff; color: #1a73e8; border: 1px solid #1a73e8; }
+    button:disabled { opacity: .6; cursor: default; }
+    .btns { display: flex; gap: 6px; } .btns button { flex: 1; }
+    .toggle { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; color: #202124; cursor: pointer; }
+    .toggle input { width: auto; margin: 2px 0 0; }
+    .toggle small { display: block; color: #5f6368; }
+    .status { margin-top: 6px; font-size: 12px; min-height: 16px; }
+    .test { margin-top: 8px; font-size: 12px; line-height: 1.5; padding: 0 2px; }
+    .ok { color: #188038; } .bad { color: #d93025; } .muted { color: #5f6368; } .warn { color: #9334e6; }
+    .hint { font-size: 11px; min-height: 14px; margin-top: 3px; }
+    #quick { border-color: #1a73e8; }
+    details summary { cursor: pointer; color: #5f6368; margin-top: 8px; }
+    .tg { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid #dadce0; text-align: center; color: #229ed9; font-weight: 600; text-decoration: none; }
+    .tg:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <h1>Gemini &amp; Flow Access</h1>
+
+  <h2>Gemini</h2>
+  <label class="toggle"><input type="checkbox" id="enabled">
+    <span>Gemini через прокси<small>Остальные сайты — напрямую (или через ваш VPN, если он включён)</small></span></label>
+  <label class="toggle"><input type="checkbox" id="geminiPatch">
+    <span>Патч Gemini (эксперимент)<small>Убирает экран «не поддерживается в вашей стране». После включения перезагрузите Gemini</small></span></label>
+
+  <details id="diagBox">
+    <summary id="diagSummary">Диагностика Gemini</summary>
+    <div class="test" id="diag">Откройте Gemini и отправьте сообщение — здесь появятся проблемы, если они есть.</div>
+    <div class="btns">
+      <button id="diagAdd" hidden>Пустить через прокси</button>
+      <button id="diagClear" class="secondary">Очистить</button>
+    </div>
+  </details>
+
+  <h2>Flow</h2>
+  <label class="toggle"><input type="checkbox" id="flowPatch">
+    <span>Патч Flow (без прокси)<small>Снимает региональную проверку в самой странице</small></span></label>
+  <label class="toggle"><input type="checkbox" id="flowProxyFallback">
+    <span>Если патч не сработал — через прокси<small>Включится автоматически до перезапуска браузера</small></span></label>
+  <div class="status" id="flowState"></div>
+  <div class="btns">
+    <button id="openFlow" class="secondary">Открыть Flow</button>
+    <button id="resetFlow" class="secondary" hidden>Снова без прокси</button>
+  </div>
+
+  <h2>Прокси</h2>
+  <button id="findLocal" class="secondary">Найти VPN-клиент на компьютере</button>
+  <div class="hint muted">Hiddify, v2rayN, Clash, NekoRay и т.п. — Gemini пойдёт через ваш VPN-ключ</div>
+  <div class="hint" id="findStatus"></div>
+  <label>Или вставьте прокси (любой формат)</label>
+  <input id="quick" placeholder="45.192.51.74:64750:login:pass" autocomplete="off">
+  <div class="hint" id="quickStatus"></div>
+
+  <label>Тип прокси</label>
+  <select id="scheme">
+    <option value="PROXY">HTTP</option>
+    <option value="HTTPS">HTTPS</option>
+    <option value="SOCKS5">SOCKS5 (без пароля)</option>
+    <option value="SOCKS4">SOCKS4 (без пароля)</option>
+  </select>
+
+  <div class="row">
+    <div><label>Хост</label><input id="host" placeholder="1.2.3.4"></div>
+    <div class="port"><label>Порт</label><input id="port" placeholder="8080"></div>
+  </div>
+  <div class="row">
+    <div><label>Логин</label><input id="username" autocomplete="off"></div>
+    <div><label>Пароль</label><input id="password" type="password" autocomplete="off"></div>
+  </div>
+
+  <details id="backupsBox">
+    <summary>Запасные прокси</summary>
+    <textarea id="backups" placeholder="по одному в строке, любой формат&#10;1.2.3.4:8080:login:pass"></textarea>
+    <div class="hint muted">Если основной прокси не отвечает, Chrome сам переключится на следующий</div>
+  </details>
+
+  <details>
+    <summary>Домены Gemini через прокси</summary>
+    <textarea id="domains"></textarea>
+  </details>
+
+  <button id="save">Сохранить</button>
+  <div class="status" id="status"></div>
+  <button id="test" class="secondary">Проверить соединение</button>
+  <div class="hint muted" id="testHint">Без прокси проверка покажет, работает ли Gemini через ваш VPN</div>
+  <div class="test" id="testResult"></div>
+
+  <a class="tg" id="tg" href="https://t.me/neyraldrop">✈ Telegram: @neyraldrop</a>
+  <script src="parser.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

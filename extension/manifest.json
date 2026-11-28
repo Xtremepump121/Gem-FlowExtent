@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini & Flow Access",
+  "version": "2.4.1",
+  "description": "Gemini через прокси; Flow через патч, а если он не сработал — через прокси.",
+  "minimum_chrome_version": "108",
+  "permissions": [
+    "proxy",
+    "storage",
+    "webRequest",
+    "webRequestAuthProvider",
+    "scripting",
+    "debugger",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Gemini & Flow Access" }
+}
