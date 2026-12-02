@@ -65,8 +65,20 @@ function keyTransport(q) {
 }
 
 // Возвращает { outbound, name } или бросает Error с понятным текстом.
+// Достаём ключ из вставленного текста: убираем невидимые символы и кавычки; из списка ключей
+// (или содержимого подписки в base64) берём первый.
+function pickVpnKey(raw) {
+  let s = String(raw || "").replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").trim()
+    .replace(/^["'`«“]+|["'`»”]+$/g, "").trim();
+  if (!s.includes("://") && /^[A-Za-z0-9+/=_\-\s]{16,}$/.test(s)) {
+    try { const d = b64decode(s); if (d.includes("://")) s = d.trim(); } catch {}
+  }
+  const keys = s.split(/\s+/).filter((t) => /^[a-z0-9]+:\/\//i.test(t) && !/^https?:/i.test(t));
+  return keys.length > 1 ? keys[0] : s;
+}
+
 function parseVpnKey(raw) {
-  const link = String(raw || "").trim();
+  const link = pickVpnKey(raw);
   if (/^https?:\/\//i.test(link)) throw new Error("Это ссылка-подписка. Откройте её в браузере или в приложении VPN и скопируйте сам ключ (vless://…, trojan://… и т.п.)");
   const scheme = (link.match(/^([a-z0-9]+):\/\//i) || [])[1];
   if (!scheme) throw new Error("Не похоже на VPN-ключ: он начинается с vless://, vmess://, trojan://, ss:// или hysteria2://");
