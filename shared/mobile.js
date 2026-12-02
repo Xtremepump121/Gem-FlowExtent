@@ -298,14 +298,28 @@ function onQuick() {
   const st = $("quickStatus");
   const raw = $("quick").value.trim();
   if (!raw) { setMsg(st, "", ""); return; }
+  // Вставили VPN-ключ в поле прокси — переносим в поле ключа.
+  if (isVpnKey(raw) && $("vpnKey")) {
+    $("vpnKey").value = raw;
+    $("quick").value = "";
+    setMsg(st, "ok", "Это VPN-ключ — перенесли его в поле «VPN-ключ» ниже");
+    refresh();
+    return;
+  }
   const p = parseProxy(raw);
-  if (!p) { setMsg(st, "bad", "Не удалось распознать: нужен IP/домен и порт"); return; }
+  if (!p) {
+    setMsg(st, "bad", /^https?:\/\/[^\s]*\//i.test(raw)
+      ? "Это ссылка, а не прокси. Нужны адрес и порт, например 1.2.3.4:8080:login:pass"
+      : "Не удалось распознать. Нужны адрес и порт, например 1.2.3.4:8080:login:pass — или заполните поля ниже");
+    if ($("manual")) $("manual").open = true;
+    return;
+  }
   $("host").value = p.host;
   $("port").value = p.port;
   $("username").value = p.username;
   $("password").value = p.password;
   $("scheme").value = p.scheme === "SOCKS4" ? "SOCKS5" : (p.scheme || "PROXY");
-  setMsg(st, "ok", `✓ ${p.host}:${p.port}` + (p.username ? ` · логин ${p.username}` : ""));
+  setMsg(st, "ok", `✓ ${p.host}:${p.port}` + (p.username ? ` · логин ${p.username}` : "") + (p.password ? " · пароль есть" : ""));
   refresh();
 }
 
@@ -485,7 +499,11 @@ function initSetup() {
   } catch {}
   if (!$("scheme").value) $("scheme").value = "PROXY";
 
-  $("quick").addEventListener("input", onQuick);
+  ["input", "change"].forEach((ev) => $("quick").addEventListener(ev, onQuick));
+  $("quick").addEventListener("paste", () => setTimeout(onQuick, 0));
+  if ($("host").value && $("port").value) {
+    setMsg($("quickStatus"), "ok", `Сохранён: ${$("host").value}:${$("port").value}` + ($("username").value ? ` · логин ${$("username").value}` : "") + ". Чтобы заменить, вставьте новый.");
+  }
   FIELDS.forEach((f) => $(f).addEventListener("input", refresh));
   $("scheme").addEventListener("change", refresh);
   EXTRA.forEach((f) => $(f) && $(f).addEventListener(f === "vpnKey" ? "input" : "change", refresh));

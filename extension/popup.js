@@ -128,9 +128,13 @@ function onQuick() {
   const st = $("quickStatus");
   const raw = $("quick").value.trim();
   if (!raw) { st.textContent = ""; return; }
+  if (isVpnKey(raw)) {
+    setMsg(st, "bad", "Это VPN-ключ, а не прокси. Откройте его в VPN-клиенте (Hiddify, v2rayN, Happ), запустите и нажмите «Найти VPN-клиент на компьютере».");
+    return;
+  }
   const p = parseProxy(raw);
   if (!p) {
-    setMsg(st, "bad", "Не удалось распознать: нужен IP/домен и порт");
+    setMsg(st, "bad", "Не удалось распознать. Нужны адрес и порт, например 1.2.3.4:8080:login:pass — или заполните поля ниже");
     return;
   }
   $("host").value = p.host;
@@ -243,8 +247,10 @@ $("diagClear").addEventListener("click", async () => {
   await showDiag();
 });
 TOGGLES.forEach((t) => $(t).addEventListener("change", save));
-$("quick").addEventListener("input", onQuick);
+["input", "change"].forEach((ev) => $("quick").addEventListener(ev, onQuick));
+$("quick").addEventListener("paste", () => setTimeout(onQuick, 0));
 $("test").addEventListener("click", runTest);
+$("openGemini").addEventListener("click", () => chrome.tabs.create({ url: "https://gemini.google.com/app" }));
 $("openFlow").addEventListener("click", () => chrome.runtime.sendMessage({ type: "openFlow" }).catch(() => {}));
 $("resetFlow").addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "resetFlowFallback" });

@@ -17,7 +17,7 @@
     <div class="step"><span class="num">▶</span>Flow без прокси</div>
     <p>Патч снимает региональную проверку Flow прямо в браузере — прокси и VPN для Flow не нужны. Работает в <b>Firefox</b> (мобильный Chrome не поддерживает расширения).</p>
     <ol class="muted">
-      <li>Один раз: установите <b>Firefox</b> из Google Play, в нём меню ⋮ → Расширения → <b>Violentmonkey</b> → Добавить.</li>
+      <li>Один раз: установите <a href="https://play.google.com/store/apps/details?id=org.mozilla.firefox" target="_blank" rel="noopener"><b>Firefox</b></a> из Google Play, в нём меню ⋮ → Расширения → <a href="https://addons.mozilla.org/firefox/addon/violentmonkey/" target="_blank" rel="noopener"><b>Violentmonkey</b></a> → Добавить.</li>
       <li>Откройте эту страницу в Firefox и нажмите «Установить патч Flow» → «Установить».</li>
       <li>Нажмите «Открыть Flow» (в Firefox).</li>
     </ol>
@@ -40,10 +40,10 @@
     <div class="step"><span class="num">1</span>Прокси и/или VPN-ключ</div>
     <p class="muted">Можно указать что-то одно или оба сразу: тогда Gemini пойдёт через прокси, а остальное — через VPN.</p>
     <label for="quick">Прокси для Gemini</label>
-    <input id="quick" placeholder="45.192.51.74:64750:login:pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+    <textarea id="quick" rows="2" placeholder="1.2.3.4:8080:login:pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <div class="hint" id="quickStatus"></div>
-    <p class="muted">Любой формат: <code>ip:port:login:pass</code>, <code>login:pass@ip:port</code>, <code>socks5://…</code></p>
-    <details>
+    <p class="muted">Вставьте как прислал продавец, в любом формате: <code>ip:port:login:pass</code>, <code>login:pass@ip:port</code>, <code>socks5://…</code> или несколько строк «IP: … Порт: … Логин: … Пароль: …».</p>
+    <details id="manual">
       <summary>Ввести вручную</summary>
       <label for="scheme">Тип прокси</label>
       <select id="scheme">
@@ -76,16 +76,20 @@
 
   <section class="card">
     <div class="step"><span class="num">2</span>Установите конфиг</div>
-    <p class="muted">Бесплатное приложение <b>sing-box</b> из Google Play (или APK с GitHub: SagerNet/sing-box → Releases).</p>
+    <p class="muted">Бесплатное приложение <b>sing-box</b>.</p>
+    <a class="btn secondary" href="https://play.google.com/store/apps/details?id=io.nekohasekai.sfa" target="_blank" rel="noopener">Скачать sing-box (Google Play)</a>
+    <p class="muted">Нет в Google Play? <a href="https://github.com/SagerNet/sing-box/releases/latest" target="_blank" rel="noopener">APK с GitHub</a>: внизу в «Assets» файл <b>SFA-…-universal.apk</b> → открыть → разрешить установку из браузера. Или <a href="https://f-droid.org/packages/io.nekohasekai.sfa/" target="_blank" rel="noopener">F-Droid</a>.</p>
     <button class="btn" data-download="singbox" disabled>Скачать конфиг для sing-box</button>
     <div class="hint" data-status="singbox"></div>
     <ol class="muted">
       <li>Нажмите кнопку выше — файл <b>gemini-flow.json</b> сохранится в «Загрузки».</li>
-      <li>В sing-box: Profiles → «+» → Type: <b>Local</b> → «Import» → выберите файл → Create.</li>
-      <li>Dashboard → выберите профиль <b>gemini-flow</b> → Start, разрешите VPN-подключение.</li>
+      <li>В sing-box: вкладка <b>Profiles</b> → «+»: Name — <b>gemini-flow</b>, Type — <b>Local</b>, «Import» → «Загрузки» → <b>gemini-flow.json</b> → <b>Create</b>.</li>
+      <li>Вкладка <b>Dashboard</b> → выберите профиль <b>gemini-flow</b> → <b>Start</b> (▶) → «OK» на запрос VPN.</li>
+      <li>Чтобы Android не выключал sing-box: Настройки → Приложения → sing-box → Батарея → «Без ограничений».</li>
     </ol>
     <p class="muted">Готово — эту страницу можно закрыть. Прокси работает во всех браузерах и приложениях, пока в sing-box нажат Start (вверху экрана значок ключа 🔑).</p>
     <details><summary>Показать конфиг</summary><pre data-preview="singbox"></pre></details>
+    <a class="btn secondary" href="https://github.com/Xtremepump121/Gem-FlowExtent/blob/main/android/SETUP.md" target="_blank" rel="noopener">Подробная инструкция с настройкой приложений</a>
   </section>
 
   <section class="card">
@@ -93,16 +97,18 @@
     <p class="muted">Покажем ваше реальное соединение (IP, страна, провайдер) и через что идёт Gemini. Работает и когда ничего не включено.</p>
     <button class="btn secondary" id="test" data-app="sing-box">Проверить соединение</button>
     <div class="result" id="testResult"></div>
+    <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Открыть Gemini</a>
   </section>
 
   <section class="card">
     <div class="step"><span class="num">4</span>Патч Gemini <span class="muted">(необязательно)</span></div>
     <p>Убирает экран «не поддерживается в вашей стране». Работает в Firefox. Без прокси или VPN чат всё равно не ответит — Google проверяет IP при каждом сообщении, поэтому для Gemini нужен шаг 1–2.</p>
     <ol class="muted">
-      <li>Установите Firefox, в нём: меню → Расширения → <b>Violentmonkey</b> → Добавить.</li>
+      <li>Установите <a href="https://play.google.com/store/apps/details?id=org.mozilla.firefox" target="_blank" rel="noopener">Firefox</a>, в нём: меню ⋮ → Расширения → <a href="https://addons.mozilla.org/firefox/addon/violentmonkey/" target="_blank" rel="noopener">Violentmonkey</a> → Добавить.</li>
       <li>Откройте эту страницу в Firefox и нажмите кнопку ниже → «Установить».</li>
     </ol>
     <a class="btn secondary" href="../shared/gemini-patch.user.js">Установить патч Gemini</a>
+    <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Открыть Gemini</a>
   </section>
 
   <section class="card">

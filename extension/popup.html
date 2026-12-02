@@ -21,7 +21,7 @@
     .test { margin-top: 8px; font-size: 12px; line-height: 1.5; padding: 0 2px; }
     .ok { color: #188038; } .bad { color: #d93025; } .muted { color: #5f6368; } .warn { color: #9334e6; }
     .hint { font-size: 11px; min-height: 14px; margin-top: 3px; }
-    #quick { border-color: #1a73e8; }
+    #quick { border-color: #1a73e8; height: 40px; resize: vertical; }
     details summary { cursor: pointer; color: #5f6368; margin-top: 8px; }
     .tg { display: block; margin-top: 10px; padding-top: 10px; border-top: 1px solid #dadce0; text-align: center; color: #229ed9; font-weight: 600; text-decoration: none; }
     .tg:hover { text-decoration: underline; }
@@ -35,6 +35,9 @@
     <span>Gemini через прокси<small>Остальные сайты — напрямую (или через ваш VPN, если он включён)</small></span></label>
   <label class="toggle"><input type="checkbox" id="geminiPatch">
     <span>Патч Gemini (эксперимент)<small>Убирает экран «не поддерживается в вашей стране». После включения перезагрузите Gemini</small></span></label>
+  <div class="btns">
+    <button id="openGemini" class="secondary">Открыть Gemini</button>
+  </div>
 
   <details id="diagBox">
     <summary id="diagSummary">Диагностика Gemini</summary>
@@ -61,7 +64,7 @@
   <div class="hint muted">Hiddify, v2rayN, Clash, NekoRay и т.п. — Gemini пойдёт через ваш VPN-ключ</div>
   <div class="hint" id="findStatus"></div>
   <label>Или вставьте прокси (любой формат)</label>
-  <input id="quick" placeholder="45.192.51.74:64750:login:pass" autocomplete="off">
+  <textarea id="quick" rows="2" placeholder="1.2.3.4:8080:login:pass — любой формат" autocomplete="off" spellcheck="false"></textarea>
   <div class="hint" id="quickStatus"></div>
 
   <label>Тип прокси</label>

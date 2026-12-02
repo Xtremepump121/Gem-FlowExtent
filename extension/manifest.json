@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gemini & Flow Access",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Gemini через прокси; Flow через патч, а если он не сработал — через прокси.",
   "minimum_chrome_version": "108",
   "permissions": [

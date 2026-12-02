@@ -17,7 +17,7 @@
     <div class="step"><span class="num">▶</span>Flow без прокси</div>
     <p>Патч снимает региональную проверку Flow прямо в Safari — прокси и VPN для Flow не нужны.</p>
     <ol class="muted">
-      <li>Один раз: установите бесплатное приложение <b>Userscripts</b> из App Store, откройте его и выберите папку для скриптов («На iPhone» → новая папка Userscripts). Затем Настройки → Приложения → Safari → Расширения → <b>Userscripts</b> → включить, «Другие сайты» → «Разрешить».</li>
+      <li>Один раз: установите бесплатное приложение <b>Userscripts</b> из <a href="https://apps.apple.com/app/userscripts/id1463298887" target="_blank" rel="noopener">App Store</a>, откройте его и выберите папку для скриптов («На iPhone» → новая папка Userscripts). Затем Настройки → Приложения → Safari → Расширения → <b>Userscripts</b> → включить, «Другие сайты» → «Разрешить».</li>
       <li>Нажмите «Установить патч Flow», затем в Safari значок <b>аА</b> → Userscripts → «Установить».</li>
       <li>Нажмите «Открыть Flow».</li>
     </ol>
@@ -36,10 +36,10 @@
     <div class="step"><span class="num">1</span>Прокси и/или VPN-ключ</div>
     <p class="muted">Можно указать что-то одно или оба сразу: тогда Gemini пойдёт через прокси, а остальное — через VPN.</p>
     <label for="quick">Прокси для Gemini</label>
-    <input id="quick" placeholder="45.192.51.74:64750:login:pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+    <textarea id="quick" rows="2" placeholder="1.2.3.4:8080:login:pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <div class="hint" id="quickStatus"></div>
-    <p class="muted">Любой формат: <code>ip:port:login:pass</code>, <code>login:pass@ip:port</code>, <code>socks5://…</code></p>
-    <details>
+    <p class="muted">Вставьте как прислал продавец, в любом формате: <code>ip:port:login:pass</code>, <code>login:pass@ip:port</code>, <code>socks5://…</code> или несколько строк «IP: … Порт: … Логин: … Пароль: …».</p>
+    <details id="manual">
       <summary>Ввести вручную</summary>
       <label for="scheme">Тип прокси</label>
       <select id="scheme">
@@ -79,28 +79,32 @@
 
     <div data-panel="shadowrocket">
       <p class="muted">Платное приложение из App Store. Понимает любые VPN-ключи.</p>
-      <p class="muted">Есть VPN-ключ? Скопируйте его и откройте Shadowrocket — он сам предложит добавить сервер. Выберите этот сервер на главном экране.</p>
+      <a class="btn secondary" href="https://apps.apple.com/app/shadowrocket/id932747118" target="_blank" rel="noopener">Скачать Shadowrocket (App Store)</a>
+      <p class="muted">Есть VPN-ключ? Скопируйте его и откройте Shadowrocket — он сам предложит добавить сервер («Добавить»). Если не предложил: «Главная» → «+» → вставьте ключ. Нажмите на сервер, чтобы он был выбран.</p>
       <button class="btn" data-download="shadowrocket" disabled>Скачать конфиг для Shadowrocket</button>
       <div class="hint" data-status="shadowrocket"></div>
       <ol class="muted">
-        <li>Нажмите кнопку выше → «Shadowrocket» в меню «Поделиться» (или откройте <b>gemini-flow.conf</b> из «Файлов»).</li>
-        <li>В Shadowrocket: вкладка «Конфиг» → <b>gemini-flow.conf</b> → «Использовать конфиг».</li>
-        <li>На главной включите переключатель, маршрутизация — <b>«Конфиг»</b>.</li>
+        <li>Нажмите кнопку выше → «Shadowrocket» в меню «Поделиться» (нет в ряду — «Ещё»). Меню не появилось: «Файлы» → «Загрузки» → <b>gemini-flow.conf</b> → «Поделиться» → Shadowrocket.</li>
+        <li>В Shadowrocket: вкладка «Конфиг» внизу → нажмите <b>gemini-flow.conf</b> → «Использовать конфиг».</li>
+        <li>«Главная» → «Глобальная маршрутизация» → <b>«Конфиг»</b>.</li>
+        <li>Включите верхний переключатель → «Разрешить» добавить VPN → код-пароль. Вверху появится значок VPN.</li>
       </ol>
       <details><summary>Показать конфиг</summary><pre data-preview="shadowrocket"></pre></details>
     </div>
 
     <div data-panel="singbox" hidden>
-      <p class="muted">Бесплатное приложение <b>sing-box VT</b> из App Store.</p>
+      <p class="muted">Бесплатное официальное приложение <b>sing-box MT</b> из App Store.</p>
+      <a class="btn secondary" href="https://apps.apple.com/app/sing-box-mt/id6785326793" target="_blank" rel="noopener">Скачать sing-box (App Store)</a>
       <button class="btn" data-download="singbox" disabled>Скачать конфиг для sing-box</button>
       <div class="hint" data-status="singbox"></div>
       <ol class="muted">
-        <li>Нажмите кнопку выше и сохраните <b>gemini-flow.json</b> в «Файлы».</li>
-        <li>В sing-box: Profiles → «New Profile» → Type: <b>Local</b> → «Import» → выберите файл → Create.</li>
-        <li>Dashboard → выберите профиль <b>gemini-flow</b> → Enable.</li>
+        <li>Нажмите кнопку выше → «Сохранить в Файлы» → «На iPhone» → «Сохранить».</li>
+        <li>В sing-box: вкладка <b>Profiles</b> → «New Profile»: Name — <b>gemini-flow</b>, Type — <b>Local</b>, «Import» → выберите <b>gemini-flow.json</b> → <b>Create</b>.</li>
+        <li>Вкладка <b>Dashboard</b> → выберите профиль <b>gemini-flow</b> → <b>Enable</b> → «Разрешить» добавить VPN → код-пароль.</li>
       </ol>
       <details><summary>Показать конфиг</summary><pre data-preview="singbox"></pre></details>
     </div>
+    <a class="btn secondary" href="https://github.com/Xtremepump121/Gem-FlowExtent/blob/main/ios/SETUP.md" target="_blank" rel="noopener">Подробная инструкция с настройкой приложений</a>
   </section>
 
   <section class="card">
@@ -108,16 +112,18 @@
     <p class="muted">Покажем ваше реальное соединение (IP, страна, провайдер) и через что идёт Gemini. Работает и когда ничего не включено.</p>
     <button class="btn secondary" id="test">Проверить соединение</button>
     <div class="result" id="testResult"></div>
+    <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Открыть Gemini</a>
   </section>
 
   <section class="card">
     <div class="step"><span class="num">4</span>Патч Gemini <span class="muted">(необязательно)</span></div>
     <p>Убирает экран «не поддерживается в вашей стране» в Safari. Без прокси или VPN чат всё равно не ответит — Google проверяет IP при каждом сообщении, поэтому для Gemini нужен шаг 1–2.</p>
     <ol class="muted">
-      <li>Установите бесплатное приложение <b>Userscripts</b> из App Store. Настройки → Safari → Расширения → Userscripts → включить и разрешить для gemini.google.com.</li>
+      <li>Установите бесплатное приложение <b>Userscripts</b> из <a href="https://apps.apple.com/app/userscripts/id1463298887" target="_blank" rel="noopener">App Store</a>, откройте и выберите папку для скриптов. Настройки → Safari → Расширения → Userscripts → включить и разрешить для gemini.google.com.</li>
       <li>Нажмите кнопку ниже, затем в Safari значок <b>аА</b> → Userscripts → «Установить».</li>
     </ol>
     <a class="btn secondary" href="../shared/gemini-patch.user.js">Установить патч Gemini</a>
+    <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Открыть Gemini</a>
   </section>
 
   <section class="card">
