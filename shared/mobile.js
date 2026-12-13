@@ -220,7 +220,8 @@ const FORMATS = {
       const finalOut = vpn && c.rest === "vpn" ? "vpn" : "direct";
       const conf = {
         log: { level: "warn" },
-        dns: { servers: [{ type: "local", tag: "local" }], final: "local" },
+        // Только IPv4-адреса: прокси и многие VPN-серверы не умеют IPv6, а IPv6 мимо туннеля выдаёт реальную страну.
+        dns: { servers: [{ type: "local", tag: "local" }], final: "local", strategy: "ipv4_only" },
         inbounds: [{
           type: "tun",
           tag: "tun-in",
@@ -231,11 +232,17 @@ const FORMATS = {
         outbounds,
         route: {
           rules: [
+            // HTTP/SOCKS-прокси не передают UDP. Браузеры открывают Google по QUIC (UDP 443) — отклоняем его сразу,
+            // до определения сайта, чтобы браузер без задержки перешёл на обычный TCP. Иначе Gemini грузится рывками.
+            ...(geminiOut === "proxy" ? [{ network: "udp", port: 443, action: "reject" }] : []),
             { action: "sniff" },
             { protocol: "dns", action: "hijack-dns" },
+            // IPv6 до Gemini не пускаем: браузер сразу переключится на IPv4.
+            { domain_suffix: ALL_DOMAINS, ip_version: 6, action: "reject" },
             { domain_suffix: ALL_DOMAINS, outbound: geminiOut }
           ],
           final: finalOut,
+          default_domain_resolver: "local",
           auto_detect_interface: true
         }
       };
