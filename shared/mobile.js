@@ -371,8 +371,10 @@ async function download(name) {
   const fmt = FORMATS[name];
   const st = document.querySelector(`[data-status="${name}"]`);
   const file = new File([fmt.build(current())], fmt.file, { type: fmt.type });
-  // Меню «Поделиться» сразу предлагает приложение-прокси.
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  // На iPhone меню «Поделиться» сразу предлагает приложение-прокси. На Android просто сохраняем в «Загрузки»:
+  // там меню «Поделиться» не умеет сохранять файл, а sing-box импортирует его из «Загрузок».
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
       if (st) setMsg(st, "ok", "Готово — откройте файл в приложении");
