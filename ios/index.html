@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a73e8">
   <title>Gemini &amp; Flow на iPhone</title>
-  <link rel="stylesheet" href="../shared/mobile.css?v=00913e5f">
+  <link rel="stylesheet" href="../shared/mobile.css?v=05daa05f">
 </head>
 <body>
 <main>
@@ -69,6 +69,7 @@
       </select>
     </div>
     <label class="check" id="viaVpnRow" hidden><input type="checkbox" id="viaVpn"><span>Подключаться к прокси через VPN<br><span class="muted">если прокси не открывается без VPN</span></span></label>
+    <label class="check" id="allGoogleRow"><input type="checkbox" id="allGoogle" checked><span>Весь Google через прокси / VPN<br><span class="muted">Нужно, чтобы работали приложения Gemini и Google на iPhone, вход в аккаунт Google и Flow. YouTube не затрагивается. Выключите, если через прокси должен идти только сайт Gemini.</span></span></label>
     <a class="next" id="nextStep" href="#step2" hidden>✓ Готово. Теперь шаг 2 — скачайте конфиг ↓</a>
   </section>
 
@@ -119,6 +120,18 @@
     <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Открыть Gemini</a>
   </section>
 
+  <section class="card" id="apps">
+    <div class="step"><span class="num">📱</span>Приложения Gemini и Google</div>
+    <p>С включённым sing-box или Shadowrocket через прокси идут не только сайты, но и приложения: Gemini, Google, вход в аккаунт, Flow. Для этого в шаге 1 должна стоять галочка «Весь Google через прокси / VPN» — если конфиг скачан раньше, скачайте его заново и обновите профиль.</p>
+    <ol class="muted">
+      <li>Приложения <b>Google Gemini</b> нет в российском App Store. Нужен Apple ID другой страны: Настройки → ваше имя → Медиаматериалы и покупки → Просмотреть → Страна или регион.</li>
+      <li>Сначала включите sing-box или Shadowrocket (значок VPN вверху), потом открывайте приложение. Если оно уже было открыто — закройте его полностью (смахните вверх в переключателе приложений) и откройте снова.</li>
+      <li>Google может попросить подтвердить вход — это нормально, когда страна меняется.</li>
+    </ol>
+    <a class="btn secondary" href="https://apps.apple.com/app/google-gemini/id6477489729" target="_blank" rel="noopener">Google Gemini в App Store</a>
+    <p class="muted">Патчи из Userscripts работают только в Safari. В приложениях нужен прокси или VPN-ключ (шаги 1–2).</p>
+  </section>
+
   <section class="card">
     <div class="step"><span class="num">4</span>Патч Gemini <span class="muted">(необязательно)</span></div>
     <p>Убирает экран «не поддерживается в вашей стране» в Safari. Без прокси или VPN чат всё равно не ответит — Google проверяет IP при каждом сообщении, поэтому для Gemini нужен шаг 1–2.</p>
@@ -138,7 +151,7 @@
 
   <a class="tg" href="https://t.me/neyraldrop">✈ Telegram: @neyraldrop</a>
 </main>
-<script src="../shared/parser.js?v=00913e5f"></script>
-<script src="../shared/mobile.js?v=00913e5f"></script>
+<script src="../shared/parser.js?v=05daa05f"></script>
+<script src="../shared/mobile.js?v=05daa05f"></script>
 </body>
 </html>

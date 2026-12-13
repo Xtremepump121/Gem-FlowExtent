@@ -15,6 +15,16 @@ const PROXY_DOMAINS = [
 const TEST_IP_URL = "https://ipwho.is/";
 const TEST_DOMAINS = ["ipwho.is", "ipinfo.io"]; // ipinfo.io — запасной, если ipwho.is ограничил запросы
 const ALL_DOMAINS = [...PROXY_DOMAINS, ...TEST_DOMAINS];
+// «Весь Google»: приложения Gemini и Google, вход в аккаунт, Play-сервисы ходят на десятки адресов Google.
+// Пускаем их все одним маршрутом, чтобы Google везде видел одну страну. YouTube (googlevideo, youtube.com) не трогаем.
+const GOOGLE_DOMAINS = [
+  "google.com", "googleapis.com", "gstatic.com", "googleusercontent.com", "ggpht.com",
+  "gvt1.com", "gvt2.com", "gvt3.com", "google", "withgoogle.com", "googleadservices.com",
+  "google-analytics.com", "googletagmanager.com", "app-measurement.com", "firebaseio.com",
+  "crashlytics.com", "recaptcha.net", "goo.gl", "g.co"
+];
+// Домены для маршрута через прокси/VPN с учётом галочки «Весь Google».
+const routeDomains = (c) => (c.allGoogle ? [...GOOGLE_DOMAINS, ...TEST_DOMAINS] : ALL_DOMAINS);
 
 // Страны, где Gemini недоступен: если проверка показывает такую — трафик идёт не через прокси
 // (или сам прокси в неподходящей стране).
@@ -166,10 +176,12 @@ const FORMATS = {
       const hasProxy = ready(c);
       // «PROXY» в Shadowrocket — сервер, выбранный на главном экране (ваш VPN-ключ).
       const geminiPolicy = hasProxy ? "GeminiProxy" : "PROXY";
-      const finalPolicy = c.rest === "vpn" ? "PROXY" : "DIRECT";
+      // Остальное — через сервер Shadowrocket, только если указан VPN-ключ и выбрано «Через VPN-ключ».
+      const key = currentKey(c);
+      const finalPolicy = key && key.ok && c.rest === "vpn" ? "PROXY" : "DIRECT";
       const lines = [
         "# Gemini & Flow Access — конфиг для Shadowrocket",
-        `# Gemini и Flow: ${hasProxy ? "через прокси GeminiProxy" : "через сервер, выбранный в Shadowrocket"}.`,
+        `# ${c.allGoogle ? "Весь Google (Gemini, Flow, приложения Google)" : "Gemini и Flow"}: ${hasProxy ? "через прокси GeminiProxy" : "через сервер, выбранный в Shadowrocket"}.`,
         `# Остальной трафик: ${finalPolicy === "PROXY" ? "через сервер, выбранный в Shadowrocket" : "напрямую"}.`,
         "[General]",
         "bypass-system = true",
@@ -184,7 +196,10 @@ const FORMATS = {
         if (c.username) parts.push(c.username, c.password);
         lines.push("[Proxy]", "GeminiProxy = " + parts.join(","), "");
       }
-      lines.push("[Rule]", ...ALL_DOMAINS.map((d) => `DOMAIN-SUFFIX,${d},${geminiPolicy}`), `FINAL,${finalPolicy}`, "");
+      lines.push("[Rule]");
+      // HTTP/SOCKS-прокси не передают UDP: QUIC (UDP 443) отклоняем, приложения и браузер сразу перейдут на TCP.
+      if (hasProxy) lines.push("AND,((PROTOCOL,UDP),(DST-PORT,443)),REJECT-NO-DROP");
+      lines.push(...routeDomains(c).map((d) => `DOMAIN-SUFFIX,${d},${geminiPolicy}`), `FINAL,${finalPolicy}`, "");
       return lines.join("\n");
     }
   },
@@ -238,8 +253,8 @@ const FORMATS = {
             { action: "sniff" },
             { protocol: "dns", action: "hijack-dns" },
             // IPv6 до Gemini не пускаем: браузер сразу переключится на IPv4.
-            { domain_suffix: ALL_DOMAINS, ip_version: 6, action: "reject" },
-            { domain_suffix: ALL_DOMAINS, outbound: geminiOut }
+            { domain_suffix: routeDomains(c), ip_version: 6, action: "reject" },
+            { domain_suffix: routeDomains(c), outbound: geminiOut }
           ],
           final: finalOut,
           default_domain_resolver: "local",
@@ -253,7 +268,7 @@ const FORMATS = {
 
 // ---------- Форма ----------
 
-const EXTRA = ["vpnKey", "rest", "viaVpn"]; // поля VPN-ключа (есть не на всех страницах)
+const EXTRA = ["vpnKey", "rest", "viaVpn", "allGoogle"]; // поля VPN-ключа (есть не на всех страницах)
 
 function current() {
   const c = {};
@@ -261,6 +276,7 @@ function current() {
   c.vpnKey = $("vpnKey") ? $("vpnKey").value.trim() : "";
   c.rest = $("rest") ? $("rest").value : "direct";
   c.viaVpn = $("viaVpn") ? $("viaVpn").checked : false;
+  c.allGoogle = $("allGoogle") ? $("allGoogle").checked : false;
   return c;
 }
 const ready = (c) => !!(c.host && /^\d{1,5}$/.test(c.port));
@@ -521,6 +537,7 @@ function initSetup() {
       if ($("vpnKey") && saved.vpnKey) $("vpnKey").value = saved.vpnKey;
       if ($("rest") && saved.rest) $("rest").value = saved.rest;
       if ($("viaVpn")) $("viaVpn").checked = !!saved.viaVpn;
+      if ($("allGoogle") && saved.allGoogle != null) $("allGoogle").checked = !!saved.allGoogle;
     }
   } catch {}
   if (!$("scheme").value) $("scheme").value = "PROXY";
