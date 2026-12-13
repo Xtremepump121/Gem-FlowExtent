@@ -289,6 +289,9 @@ function refresh() {
     pre.textContent = any && !fmt.validate(c) ? fmt.build(c) : "Сначала вставьте прокси или VPN-ключ";
   });
   renderWifi(c, ok);
+  const usable = (ok || (key && key.ok));
+  if ($("nextStep")) $("nextStep").hidden = !usable;
+  if ($("needInput")) $("needInput").hidden = !!usable;
   try { localStorage.setItem(STORE_KEY, JSON.stringify(c)); } catch {}
 }
 
@@ -313,12 +316,16 @@ function renderWifi(c, ok) {
   }));
 }
 
+// parser.js мог остаться в кэше телефона старым — подстраховываемся.
+const looksLikeKey = (t) => (typeof isVpnKey === "function" ? isVpnKey(t)
+  : /^\s*(vless|vmess|trojan|ss|ssr|hysteria2?|hy2|tuic):\/\//i.test(String(t || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")));
+
 function onQuick() {
   const st = $("quickStatus");
   const raw = $("quick").value.trim();
   if (!raw) { setMsg(st, "", ""); return; }
   // Вставили VPN-ключ в поле прокси — переносим в поле ключа.
-  if (isVpnKey(raw) && $("vpnKey")) {
+  if (looksLikeKey(raw) && $("vpnKey")) {
     $("vpnKey").value = raw;
     $("quick").value = "";
     setMsg(st, "ok", "Это VPN-ключ — перенесли его в поле «VPN-ключ» ниже");
@@ -519,6 +526,27 @@ function initSetup() {
   if (!$("scheme").value) $("scheme").value = "PROXY";
 
   ["input", "change"].forEach((ev) => $("quick").addEventListener(ev, onQuick));
+  // Прокси вставили в поле ключа — переносим в поле прокси.
+  if ($("vpnKey")) $("vpnKey").addEventListener("input", () => {
+    const v = $("vpnKey").value.trim();
+    if (v && !v.includes("://") && !/^[A-Za-z0-9+/=_-]{40,}$/.test(v) && parseProxy(v)) {
+      $("vpnKey").value = "";
+      $("quick").value = v;
+      onQuick();
+      setMsg($("keyStatus"), "ok", "Это прокси, а не ключ — перенесли в поле «Прокси для Gemini» выше");
+    }
+  });
+  if ($("pasteQuick")) $("pasteQuick").addEventListener("click", async () => {
+    try {
+      const t = await navigator.clipboard.readText();
+      if (!t || !t.trim()) throw new Error("empty");
+      $("quick").value = t.trim();
+      onQuick();
+    } catch {
+      $("quick").focus();
+      setMsg($("quickStatus"), "warn", "Не удалось прочитать буфер. Нажмите и удерживайте поле выше → «Вставить».");
+    }
+  });
   $("quick").addEventListener("paste", () => setTimeout(onQuick, 0));
   if ($("host").value && $("port").value) {
     setMsg($("quickStatus"), "ok", `Сохранён: ${$("host").value}:${$("port").value}` + ($("username").value ? ` · логин ${$("username").value}` : "") + ". Чтобы заменить, вставьте новый.");

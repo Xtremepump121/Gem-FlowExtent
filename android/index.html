@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1a73e8">
   <title>Gemini &amp; Flow на Android</title>
-  <link rel="stylesheet" href="../shared/mobile.css">
+  <link rel="stylesheet" href="../shared/mobile.css?v=00913e5f">
 </head>
 <body>
 <main>
@@ -37,12 +37,12 @@
   </section>
 
   <section class="card">
-    <div class="step"><span class="num">1</span>Прокси и/или VPN-ключ</div>
-    <p class="muted">Можно указать что-то одно или оба сразу: тогда Gemini пойдёт через прокси, а остальное — через VPN.</p>
+    <div class="step"><span class="num">1</span>Вставьте прокси или VPN-ключ</div>
+    <p class="muted">Скопируйте то, что прислал продавец, и вставьте сюда — формат определится сам: <code>ip:port:login:pass</code>, <code>login:pass@ip:port</code>, <code>socks5://…</code>, строки «IP / Порт / Логин / Пароль» или ключ <code>vless://…</code>.</p>
     <label for="quick">Прокси для Gemini</label>
-    <textarea id="quick" rows="2" placeholder="1.2.3.4:8080:login:pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <textarea id="quick" rows="2" placeholder="Вставьте прокси, например 1.2.3.4:8080:login:pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <button class="btn secondary" id="pasteQuick" type="button">📋 Вставить из буфера</button>
     <div class="hint" id="quickStatus"></div>
-    <p class="muted">Вставьте как прислал продавец, в любом формате: <code>ip:port:login:pass</code>, <code>login:pass@ip:port</code>, <code>socks5://…</code> или несколько строк «IP: … Порт: … Логин: … Пароль: …».</p>
     <details id="manual">
       <summary>Ввести вручную</summary>
       <label for="scheme">Тип прокси</label>
@@ -73,10 +73,12 @@
       </select>
     </div>
     <label class="check" id="viaVpnRow" hidden><input type="checkbox" id="viaVpn"><span>Подключаться к прокси через VPN<br><span class="muted">если прокси не открывается без VPN</span></span></label>
+    <a class="next" id="nextStep" href="#step2" hidden>✓ Готово. Теперь шаг 2 — скачайте конфиг ↓</a>
   </section>
 
-  <section class="card">
-    <div class="step"><span class="num">2</span>Установите конфиг</div>
+  <section class="card" id="step2">
+    <div class="step"><span class="num">2</span>Скачайте и установите конфиг</div>
+    <p class="need" id="needInput">↑ Сначала вставьте прокси или VPN-ключ в шаге 1 — кнопка «Скачать конфиг» станет активной. Конфиг собирается из того, что вы вставили.</p>
     <p class="muted">Нужно, чтобы через прокси или ключ шёл только Gemini. Уже есть VPN-приложение, в котором Gemini работает? Этот шаг можно пропустить. Если раньше конфиг сбоил — скачайте его заново: он исправлен.</p>
     <p class="muted">Бесплатное приложение <b>sing-box</b>.</p>
     <a class="btn secondary" href="https://play.google.com/store/apps/details?id=io.nekohasekai.sfa" target="_blank" rel="noopener">Скачать sing-box (Google Play)</a>
@@ -121,7 +123,7 @@
 
   <a class="tg" href="https://t.me/neyraldrop">✈ Telegram: @neyraldrop</a>
 </main>
-<script src="../shared/parser.js"></script>
-<script src="../shared/mobile.js"></script>
+<script src="../shared/parser.js?v=00913e5f"></script>
+<script src="../shared/mobile.js?v=00913e5f"></script>
 </body>
 </html>

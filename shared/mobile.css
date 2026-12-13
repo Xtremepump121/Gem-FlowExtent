@@ -39,3 +39,5 @@ pre { background: var(--bg); border:1px solid var(--line); border-radius: 10px; 
 .check input { width:auto; margin-top:3px; -webkit-appearance: checkbox; appearance: auto; }
 [hidden] { display: none !important; }
 textarea { resize: vertical; min-height: 52px; line-height:1.35; font-family: ui-monospace, Menlo, monospace; font-size:15px; }
+.next { display:block; margin-top:12px; padding:12px 14px; border-radius:12px; background:rgba(24,128,56,.12); color:var(--ok); font-weight:600; text-decoration:none; }
+.need { margin:0 0 4px; padding:10px 12px; border-radius:10px; background:rgba(217,119,6,.12); color:var(--warn); font-size:14px; }

@@ -19,6 +19,12 @@ rm -f download/Gemini-Flow-Access-Chrome.zip
 (cd "$TMP" && zip -qrX "$OLDPWD/download/Gemini-Flow-Access-Chrome.zip" Gemini-Flow-Access)
 rm -rf "$TMP"
 
+# Метка версии для css/js: телефон не возьмёт старый файл из кэша после обновления.
+V=$(cat shared/parser.js shared/mobile.js shared/mobile.css | shasum | cut -c1-8)
+for f in index.html ios/index.html android/index.html; do
+  sed -E -i.bak "s#(shared/(parser\.js|mobile\.js|mobile\.css))(\?v=[a-z0-9]+)?\"#\1?v=$V\"#g" "$f" && rm -f "$f.bak"
+done
+
 rm -f phone-site.zip
 zip -qrX phone-site.zip index.html ios android shared -x "*.md" -x "*.DS_Store"
 
