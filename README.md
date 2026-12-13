@@ -6,7 +6,7 @@
 Через прокси идут только Gemini и Flow, всё остальное открывается как обычно.
 
 [![Сайт настройки](https://img.shields.io/badge/📱_Сайт_настройки-открыть-1a73e8?style=for-the-badge)](https://xtremepump121.github.io/Gem-FlowExtent/)
-[![Скачать расширение](https://img.shields.io/badge/💻_Расширение_Chrome-скачать-188038?style=for-the-badge)](https://github.com/Xtremepump121/Gem-FlowExtent/archive/refs/heads/main.zip)
+[![Скачать расширение](https://img.shields.io/badge/💻_Расширение_Chrome-скачать-188038?style=for-the-badge)](https://xtremepump121.github.io/Gem-FlowExtent/download/Gemini-Flow-Access-Chrome.zip)
 [![Telegram](https://img.shields.io/badge/Telegram-@neyraldrop-229ed9?style=for-the-badge&logo=telegram)](https://t.me/neyraldrop)
 
 ![Версия](https://img.shields.io/badge/версия-2.5.0-5f6368)
@@ -37,8 +37,9 @@
 
 ### 💻 Компьютер — расширение для Chrome
 
-1. [**Скачайте архив**](https://github.com/Xtremepump121/Gem-FlowExtent/archive/refs/heads/main.zip) и распакуйте его.
-2. Откройте `chrome://extensions` → включите **«Режим разработчика»** → **«Загрузить распакованное расширение»** → выберите папку **`extension`**.
+1. [**Скачайте только расширение**](https://xtremepump121.github.io/Gem-FlowExtent/download/Gemini-Flow-Access-Chrome.zip) (архив 27 КБ) и распакуйте его — появится папка **`Gemini-Flow-Access`**.
+   Положите её в постоянное место, например в «Документы».
+2. Откройте `chrome://extensions` → включите **«Режим разработчика»** → **«Загрузить распакованное расширение»** → выберите папку **`Gemini-Flow-Access`**.
 3. Нажмите на значок расширения:
    - **есть прокси** — вставьте его в поле и включите **«Gemini через прокси»**;
    - **есть VPN-программа** (Hiddify, v2rayN, Clash, NekoRay) — нажмите **«Найти VPN-клиент на компьютере»**;
@@ -96,7 +97,9 @@
 ## Структура
 
 ```
-extension/   расширение для Chrome (компьютер)
+extension/   расширение для Chrome (компьютер) — исходники
+download/    готовый архив расширения для скачивания (собирается tools/build.sh)
+tools/       сборка архивов
 ios/         страница настройки для iPhone и iPad
 android/     страница настройки для Android
 shared/      общий код страниц телефонов: разбор прокси и ключей, конфиги, проверка, патч Gemini
@@ -114,6 +117,8 @@ index.html   стартовая страница сайта (выбор устр
 - **Список доменов** через прокси: `extension/background.js` (`DEFAULT_DOMAINS`, при изменении увеличьте `DOMAINS_REV`)
   и `shared/mobile.js` (`PROXY_DOMAINS`) — меняйте оба.
 - `extension/parser.js` и `shared/parser.js` — одинаковые копии (расширению нужен файл внутри своей папки).
+- После изменений в `extension/` или страницах телефонов выполните `sh tools/build.sh` — он пересоберёт
+  `download/Gemini-Flow-Access-Chrome.zip` и `phone-site.zip` и проверит, что копии `parser.js` совпадают.
 - Обновление расширения у пользователя: заменить файлы папки `extension` и нажать ⟳ на `chrome://extensions` —
   настройки сохраняются.
 
@@ -123,6 +128,7 @@ index.html   стартовая страница сайта (выбор устр
 
 | Версия | Что нового |
 |---|---|
+| **2.6.1** | Расширение скачивается отдельным архивом (27 КБ) без остального проекта; инструкция по установке внутри архива |
 | **2.6** | Инструкция по VPN-ключам ([VPN-KEY.md](VPN-KEY.md)); поле ключа принимает список ключей и подписку в base64; Прокси вставляется в любом виде: с подписями «IP / Порт / Логин / Пароль», с мусором из Telegram, пароли с «:» и «@»; VPN-ключ из поля прокси переносится сам; кнопка «Открыть Gemini»; подробные инструкции со ссылками на приложения ([iPhone](ios/SETUP.md), [Android](android/SETUP.md)); sing-box для iPhone — официальный sing-box MT |
 | **2.5** | Патч Flow без прокси на iPhone и Android (кнопка «Открыть Flow»); проверка на телефонах показывает реальное соединение, провайдера и куда идёт Gemini; запасной сервис IP |
 | **2.4** | Прокси и VPN вместе; запасные прокси; поиск VPN-клиента на компьютере; проверка VPN (IPv6, страна по Google); VPN-ключи на телефонах; меньше лишних «ошибок» в Chrome |
